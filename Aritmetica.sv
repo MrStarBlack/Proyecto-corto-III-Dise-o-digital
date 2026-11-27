@@ -1,28 +1,27 @@
-
 module SubsistemaAritmetico (
     input  logic       clk,
-    input  logic       rst,
+    input  logic       reset,
 
-    input  logic [1:0] producto,
-    input  logic [3:0] monedas,
+    input  logic [1:0] productoRegistrado,
+    input  logic [2:0] coinsregistradas,
 
     input  logic       ld_precio,
     input  logic       ld_monto,
     input  logic       calc_vuelto,
-    input  logic       dec_inv,
-    input  logic       clr,
+    input  logic       DS,
+    input  logic       restartTick,
 
-    output logic       hay_stock,
+    output logic       E,
     output logic       falta,
-    output logic       cubre,
+    output logic       C,
 
+    output logic signed [5:0] monto,
     output logic [4:0] vuelto,
     output logic [4:0] devolver
 );
 
     // Variables para almacenar los datos de la compra
     logic signed [5:0] precio;
-    logic signed [5:0] monto;
     logic signed [5:0] diferencia;
 
     // Cantidad disponible de cada producto
@@ -38,38 +37,38 @@ module SubsistemaAritmetico (
     always_comb begin
 
         precio_sel = 6'd0;
-        hay_stock = 1'b0;
+        E = 1'b0;
 
-        case (producto)
+        case (productoRegistrado)
             2'b00: begin
                 precio_sel = 6'd3;
-                hay_stock = (inv_a > 0);
+                E = (inv_a > 0);
             end
 
             2'b01: begin
                 precio_sel = 6'd5;
-                hay_stock = (inv_b > 0);
+                E = (inv_b > 0);
             end
 
             2'b10: begin
                 precio_sel = 6'd7;
-                hay_stock = (inv_c > 0);
+                E = (inv_c > 0);
             end
 
             default: begin
                 precio_sel = 6'd0;
-                hay_stock = 1'b0;
+                E = 1'b0;
             end
         endcase
     end
 
     // Se suman las monedas al credito que ya se tiene.
-    assign suma_ext = {2'b00, monto[4:0]} + {3'b000, monedas};
+    assign suma_ext = {2'b00, monto[4:0]} + {4'b0000, coinsregistradas};
 
     assign overflow = (suma_ext > 7'd31);
-    always_ff @(posedge clk or posedge rst) begin
+    always_ff @(posedge clk or posedge reset) begin
 
-        if (rst) begin
+        if (reset) begin
             precio     <= 6'd0;
             monto      <= 6'd0;
             diferencia <= 6'd0;
@@ -79,7 +78,7 @@ module SubsistemaAritmetico (
             inv_c <= 3'd5;
         end
 
-        else if (clr) begin
+        else if (restartTick) begin
             precio     <= 6'd0;
             monto      <= 6'd0;
             diferencia <= 6'd0;
@@ -96,8 +95,8 @@ module SubsistemaAritmetico (
             if (calc_vuelto)
                 diferencia <= monto - precio;
 
-            if (dec_inv && hay_stock) begin
-                case (producto)
+            if (DS && E) begin
+                case (productoRegistrado)
 
                     2'b00: inv_a <= inv_a - 1'b1;
                     2'b01: inv_b <= inv_b - 1'b1;
@@ -110,9 +109,9 @@ module SubsistemaAritmetico (
     end
 
     assign falta = (diferencia < 0);
-    assign cubre = !falta;
+    assign C = !falta;
 
-    assign vuelto = cubre ? diferencia[4:0] : 5'd0;
+    assign vuelto = C ? diferencia[4:0] : 5'd0;
 
     assign devolver = monto[4:0];
 
