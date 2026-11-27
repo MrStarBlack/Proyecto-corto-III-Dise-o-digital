@@ -1,0 +1,129 @@
+`timescale 1ns/1ps
+
+module tb_modulo_top;
+
+    // Para simular se reduce el antirrebote (N=4 en lugar de 19)
+    localparam N_DEB = 4;
+
+    logic       clk, reset;
+    logic [1:0] PROD_SEL;
+    logic [2:0] IN_COINS;
+    logic       start, restart;
+
+    logic       led_entrega, led_agotado, led_vuelto;
+    logic [2:0] led_prod;
+    logic [6:0] seg;
+    logic [3:0] dig;
+
+    int errores = 0;
+
+    // DUT
+    TopMaquinaExpendedora #(
+        .N_DEBOUNCE(N_DEB)
+    ) dut (
+        .clk        (clk),
+        .reset      (reset),
+        .PROD_SEL   (PROD_SEL),
+        .IN_COINS   (IN_COINS),
+        .start      (start),
+        .restart    (restart),
+        .led_entrega(led_entrega),
+        .led_agotado(led_agotado),
+        .led_vuelto (led_vuelto),
+        .led_prod   (led_prod),
+        .seg        (seg),
+        .dig        (dig)
+    );
+
+    // Reloj (10 ns para simplificar)
+    initial clk = 0;
+    always #5 clk = ~clk;
+
+    // Tarea para verificar
+    task automatic check(input string nombre, input logic condicion);
+        if (condicion) $display("[PASS] %s", nombre);
+        else begin
+            $display("[FAIL] %s  (t=%0t)", nombre, $time);
+            errores++;
+        end
+    endtask
+
+    // Pulsación de un botón (se mantiene suficiente tiempo para el antirrebote)
+    task automatic pulsar_start();
+        start = 1;
+        repeat (200) @(posedge clk);
+        start = 0;
+        repeat (200) @(posedge clk);
+    endtask
+
+    task automatic pulsar_restart();
+        restart = 1;
+        repeat (200) @(posedge clk);
+        restart = 0;
+        repeat (200) @(posedge clk);
+    endtask
+
+    initial begin
+        // Estado inicial
+        reset    = 1;
+        start    = 0;
+        restart  = 0;
+        PROD_SEL = 2'b00;
+        IN_COINS = 3'd0;
+        repeat (5) @(posedge clk);
+        reset = 0;
+        repeat (5) @(posedge clk);
+
+        check("Reposo: LEDs apagados",
+              !led_entrega && !led_agotado && !led_vuelto && led_prod == 3'b000);
+
+        // ----------------------------------------------------------
+        // Caso: producto A (precio 3), 4 monedas -> vuelto = 1
+        // ----------------------------------------------------------
+        PROD_SEL = 2'b00;
+        IN_COINS = 3'd4;
+        repeat (2) @(posedge clk);
+
+        pulsar_start();
+
+        check("Entrega activa (LE)",          led_entrega);
+        check("Vuelto activo (VD)",           led_vuelto);
+        check("No hay LED de agotado (LR)",   !led_agotado);
+        check("LED del producto A encendido", led_prod == 3'b001);
+        check("Monto acumulado = 4",          dut.monto == 6'sd4);
+        check("Vuelto = 1",                   dut.vuelto == 5'd1);
+        check("Inventario A bajó a 4",        dut.u_aritmetico.inv_a == 3'd4);
+
+        // Dejar correr unos ciclos para ver el display con el vuelto
+        repeat (70000) @(posedge clk);
+
+        // ----------------------------------------------------------
+        // Restart: vuelve a reposo
+        // ----------------------------------------------------------
+        pulsar_restart();
+
+        check("Tras restart: LEDs apagados",
+              !led_entrega && !led_vuelto && !led_agotado);
+        check("Tras restart: monto = 0",      dut.monto == 6'sd0);
+
+        // Resumen
+        if (errores == 0) $display("\n*** TODAS LAS PRUEBAS PASARON ***");
+        else              $display("\n*** %0d PRUEBA(S) FALLARON ***", errores);
+
+        $finish;
+    end
+
+    // Watchdog por si algo se queda colgado
+    initial begin
+        #50_000_000;
+        $display("[TIMEOUT] la simulación no terminó");
+        $finish;
+    end
+
+    // Dump para ver las formas de onda (GTKWave)
+    initial begin
+        $dumpfile("tb_TopMaquinaExpendedora.vcd");
+        $dumpvars(0, tb_TopMaquinaExpendedora);
+    end
+
+endmodule
