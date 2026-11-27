@@ -40,3 +40,8 @@ ingresado), la máquina debe volver al inicio, devolviendo todas las monedas. La
 4.  Subsistema de despliegue en display de 7 segmentos:
 
 Este subsistema toma los datos en código binario del vuelto a desplegar y los despliega en forma decimal en los cuatro dispositivos de 7 segmentos, con el sistema de refresco diseñado en el proyecto anterior. Como un apartado extra (25 %), se considerará la opción de que el 7 segmentos despliegue el código del producto seleccionado, el monto ingresado en monedas y el vuelto, según un protocolo de selección que puede escoger el grupo.
+
+## 4. TestBenches de los módulos
+
+## 5. Consumo de Recursos
+
