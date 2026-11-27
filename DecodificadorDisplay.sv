@@ -11,7 +11,7 @@ module DisplayGeneral (
 );
 
     logic [3:0] d3, d2, d1, d0;
-    logic [15:0] rcnt;
+    logic [15:0] q_reg;
     logic [1:0] sel;
     logic [3:0] nib;
     logic blank;
