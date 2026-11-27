@@ -44,6 +44,11 @@ module tb_SubsistemaAritmetico;
         .devolver(devolver)
     );
 
+     //  GTKWave
+    initial begin
+        $dumpfile("SubsistemaAritmetico.vcd");
+        $dumpvars(0, tb_SubsistemaAritmetico);
+    end
     // Reloj de simulacion: periodo de 10 ns
     initial begin
         clk = 0;
