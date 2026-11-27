@@ -38,9 +38,9 @@ module DisplayGeneral (
     // Contador de refresco (Se obtuvo de la presentación Useful Circuits, página 26)
     always_ff @(posedge clk or posedge rst)
         if (rst)
-            rcnt <= 0;
+            q_reg <= 0;
         else
-            rcnt <= rcnt + 1'b1;
+            q_reg <= q_reg + 1'b1;
 
     // Seleccion de los displays (Se obtuvo de la presentación Useful Circuits, página 26)
     assign sel = rcnt[15:14];
