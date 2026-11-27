@@ -1,119 +1,89 @@
+`timescale 1ns/1ps
 
 module SubsistemaAritmetico (
     input  logic       clk,
-    input  logic       rst,
+    input  logic       reset,
 
-    input  logic [1:0] producto,
-    input  logic [3:0] monedas,
+    input  logic [1:0] productoRegistrado,
+    input  logic [2:0] coinsregistradas,
 
-    input  logic       ld_precio,
-    input  logic       ld_monto,
-    input  logic       calc_vuelto,
-    input  logic       dec_inv,
-    input  logic       clr,
+    input  logic       DS,
+    input  logic       restartTick,
 
-    output logic       hay_stock,
-    output logic       falta,
-    output logic       cubre,
+    output logic       E,
+    output logic       C,
 
+    output logic [5:0] monto,
     output logic [4:0] vuelto,
     output logic [4:0] devolver
 );
 
-    // Variables para almacenar los datos de la compra
+    // Variables para almacenar los datos de la compra (escala en unidades de 50 colones)
     logic signed [5:0] precio;
-    logic signed [5:0] monto;
+    logic signed [5:0] monto_signed;
     logic signed [5:0] diferencia;
+    logic              falta;
 
     // Cantidad disponible de cada producto
     logic [2:0] inv_a, inv_b, inv_c;
 
-    // Precios correspondientes
+    // Precios correspondientes (A=150 -> 3, B=250 -> 5, C=350 -> 7)
     logic signed [5:0] precio_sel;
 
-    // Variables utilizadas para acumular las monedas
-    logic [6:0] suma_ext;
-    logic overflow;
-
     always_comb begin
-
         precio_sel = 6'd0;
-        hay_stock = 1'b0;
+        E = 1'b0;
 
-        case (producto)
+        case (productoRegistrado)
             2'b00: begin
                 precio_sel = 6'd3;
-                hay_stock = (inv_a > 0);
+                E = (inv_a > 0);
             end
 
             2'b01: begin
                 precio_sel = 6'd5;
-                hay_stock = (inv_b > 0);
+                E = (inv_b > 0);
             end
 
             2'b10: begin
                 precio_sel = 6'd7;
-                hay_stock = (inv_c > 0);
+                E = (inv_c > 0);
             end
 
             default: begin
                 precio_sel = 6'd0;
-                hay_stock = 1'b0;
+                E = 1'b0;
             end
         endcase
     end
 
-    // Se suman las monedas al credito que ya se tiene.
-    assign suma_ext = {2'b00, monto[4:0]} + {3'b000, monedas};
+    // Cada moneda de 100 equivale a 2 unidades de 50 colones
+    assign precio       = precio_sel;
+    assign monto_signed = restartTick ? 6'sd0 : {2'b00, coinsregistradas, 1'b0};
+    assign diferencia   = monto_signed - precio;
 
-    assign overflow = (suma_ext > 7'd31);
-    always_ff @(posedge clk or posedge rst) begin
-
-        if (rst) begin
-            precio     <= 6'd0;
-            monto      <= 6'd0;
-            diferencia <= 6'd0;
-
+    // Actualizacion secuencial del inventario (se conserva al presionar RESTART)
+    always_ff @(posedge clk or posedge reset) begin
+        if (reset) begin
             inv_a <= 3'd5;
             inv_b <= 3'd5;
             inv_c <= 3'd5;
         end
-
-        else if (clr) begin
-            precio     <= 6'd0;
-            monto      <= 6'd0;
-            diferencia <= 6'd0;
-        end
-
-        else begin
-
-            if (ld_precio)
-                precio <= precio_sel;
-
-            if (ld_monto && !overflow)
-                monto <= suma_ext[5:0];
-
-            if (calc_vuelto)
-                diferencia <= monto - precio;
-
-            if (dec_inv && hay_stock) begin
-                case (producto)
-
-                    2'b00: inv_a <= inv_a - 1'b1;
-                    2'b01: inv_b <= inv_b - 1'b1;
-                    2'b10: inv_c <= inv_c - 1'b1;
-
-                    default: ;
-                endcase
-            end
+        else if (DS && E) begin
+            case (productoRegistrado)
+                2'b00: inv_a <= inv_a - 1'b1;
+                2'b01: inv_b <= inv_b - 1'b1;
+                2'b10: inv_c <= inv_c - 1'b1;
+                default: ;
+            endcase
         end
     end
 
-    assign falta = (diferencia < 0);
-    assign cubre = !falta;
+    assign falta    = (diferencia < 0);
+    assign C        = !falta;
 
-    assign vuelto = cubre ? diferencia[4:0] : 5'd0;
-
-    assign devolver = monto[4:0];
+    assign monto    = monto_signed[5:0];
+    assign vuelto   = C ? diferencia[4:0] : 5'd0;
+    assign devolver = monto_signed[4:0];
 
 endmodule
