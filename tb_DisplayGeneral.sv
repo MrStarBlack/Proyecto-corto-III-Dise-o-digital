@@ -22,7 +22,12 @@ module tb_DecodificadorDisplay;
         .dig(dig)
     );
 
-    // Reloj
+     //  GTKWave
+    initial begin
+        $dumpfile("DisplayGeneral.vcd");
+        $dumpvars(0, tb_DisplayGeneral);
+    end
+    
     always #5 clk = ~clk;
 
     // Esperar hasta que se seleccione un display
