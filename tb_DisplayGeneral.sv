@@ -24,8 +24,8 @@ module tb_DecodificadorDisplay;
 
      //  GTKWave
     initial begin
-        $dumpfile("DisplayGeneral.vcd");
-        $dumpvars(0, tb_DisplayGeneral);
+        $dumpfile("DecodificadorDisplay.vcd");
+        $dumpvars(0, tb_DecodificadorDisplay);
     end
     
     always #5 clk = ~clk;
