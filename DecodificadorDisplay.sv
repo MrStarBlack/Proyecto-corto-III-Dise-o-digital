@@ -35,8 +35,7 @@ module DisplayGeneral (
             end
         endcase
     end
-
-    // Contador de refresco
+    // Contador de refresco (Se obtuvo de la presentación Useful Circuits, página 26)
     always_ff @(posedge clk or posedge rst)
         if (rst)
             rcnt <= 0;
