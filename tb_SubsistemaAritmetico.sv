@@ -1,24 +1,24 @@
-
 `timescale 1ns/1ps
 
 module tb_SubsistemaAritmetico;
 
     logic clk;
-    logic rst;
+    logic reset;
 
-    logic [1:0] producto;
-    logic [3:0] monedas;
+    logic [1:0] productoRegistrado;
+    logic [2:0] coinsregistradas;
 
     logic ld_precio;
     logic ld_monto;
     logic calc_vuelto;
-    logic dec_inv;
-    logic clr;
+    logic DS;
+    logic restartTick;
 
-    logic hay_stock;
+    logic E;
     logic falta;
-    logic cubre;
+    logic C;
 
+    logic signed [5:0] monto;
     logic [4:0] vuelto;
     logic [4:0] devolver;
 
@@ -28,17 +28,18 @@ module tb_SubsistemaAritmetico;
     // Modulo que se va a probar
     SubsistemaAritmetico DUT (
         .clk(clk),
-        .rst(rst),
-        .producto(producto),
-        .monedas(monedas),
+        .reset(reset),
+        .productoRegistrado(productoRegistrado),
+        .coinsregistradas(coinsregistradas),
         .ld_precio(ld_precio),
         .ld_monto(ld_monto),
         .calc_vuelto(calc_vuelto),
-        .dec_inv(dec_inv),
-        .clr(clr),
-        .hay_stock(hay_stock),
+        .DS(DS),
+        .restartTick(restartTick),
+        .E(E),
         .falta(falta),
-        .cubre(cubre),
+        .C(C),
+        .monto(monto),
         .vuelto(vuelto),
         .devolver(devolver)
     );
@@ -77,16 +78,16 @@ module tb_SubsistemaAritmetico;
 
         errores = 0;
 
-        rst = 1'b1;
+        reset = 1'b1;
 
-        producto = 2'b00;
-        monedas = 4'd0;
+        productoRegistrado = 2'b00;
+        coinsregistradas = 3'd0;
 
         ld_precio = 1'b0;
         ld_monto = 1'b0;
         calc_vuelto = 1'b0;
-        dec_inv = 1'b0;
-        clr = 1'b0;
+        DS = 1'b0;
+        restartTick = 1'b0;
 
         $display("------------------------------------------");
         $display(" TESTBENCH SUBSISTEMA ARITMETICO");
@@ -95,7 +96,7 @@ module tb_SubsistemaAritmetico;
         // PRUEBA 1: Reinicio del sistema
         repeat (2) avanzar();
 
-        rst = 1'b0;
+        reset = 1'b0;
         avanzar();
 
         verificar(DUT.inv_a == 5, "Inventario inicial producto A");
@@ -105,7 +106,7 @@ module tb_SubsistemaAritmetico;
         // PRUEBA 2: Seleccion del producto A
         $display("\nPRUEBA 2: Seleccion del producto A");
 
-        producto = 2'b00;
+        productoRegistrado = 2'b00;
         ld_precio = 1'b1;
 
         avanzar();
@@ -113,12 +114,12 @@ module tb_SubsistemaAritmetico;
         ld_precio = 1'b0;
 
         verificar(DUT.precio == 3, "Precio del producto A = 3");
-        verificar(hay_stock == 1'b1, "Producto A disponible");
+        verificar(E == 1'b1, "Producto A disponible");
 
         // PRUEBA 3: Ingreso de monedas
         $display("\nPRUEBA 3: Ingreso de monedas");
 
-        monedas = 4'd5;
+        coinsregistradas = 3'd5;
         ld_monto = 1'b1;
 
         avanzar();
@@ -135,22 +136,22 @@ module tb_SubsistemaAritmetico;
         calc_vuelto = 1'b0;
 
         verificar(falta == 1'b0, "No falta dinero");
-        verificar(cubre == 1'b1, "El credito cubre el precio");
+        verificar(C == 1'b1, "El credito cubre el precio");
         verificar(vuelto == 2, "Vuelto esperado = 2");
 
         // PRUEBA 5: Credito insuficiente
         $display("\nPRUEBA 5: Credito insuficiente");
 
-        clr = 1'b1;
+        restartTick = 1'b1;
         avanzar();
-        clr = 1'b0;
+        restartTick = 1'b0;
 
-        producto = 2'b01;
+        productoRegistrado = 2'b01;
         ld_precio = 1'b1;
         avanzar();
         ld_precio = 1'b0;
 
-        monedas = 4'd3;
+        coinsregistradas = 3'd3;
         ld_monto = 1'b1;
         avanzar();
         ld_monto = 1'b0;
@@ -160,23 +161,23 @@ module tb_SubsistemaAritmetico;
         calc_vuelto = 1'b0;
 
         verificar(falta == 1'b1, "Se detecta que falta dinero");
-        verificar(cubre == 1'b0, "El credito no cubre el precio");
+        verificar(C == 1'b0, "El credito no cubre el precio");
         verificar(devolver == 3, "Monto ingresado = 3");
         verificar(vuelto == 0, "No se entrega vuelto");
 
         // PRUEBA 6: Pago exacto
         $display("\nPRUEBA 6: Pago exacto");
 
-        clr = 1'b1;
+        restartTick = 1'b1;
         avanzar();
-        clr = 1'b0;
+        restartTick = 1'b0;
 
-        producto = 2'b00;
+        productoRegistrado = 2'b00;
         ld_precio = 1'b1;
         avanzar();
         ld_precio = 1'b0;
 
-        monedas = 4'd3;
+        coinsregistradas = 3'd3;
         ld_monto = 1'b1;
         avanzar();
         ld_monto = 1'b0;
@@ -191,32 +192,31 @@ module tb_SubsistemaAritmetico;
         // PRUEBA 7: Comprobacion de desbordamiento
         $display("\nPRUEBA 7: Desbordamiento");
 
-        clr = 1'b1;
+        restartTick = 1'b1;
         avanzar();
-        clr = 1'b0;
+        restartTick = 1'b0;
 
-        monedas = 4'd20;
+        coinsregistradas = 3'd7;
         ld_monto = 1'b1;
-        avanzar();
+        repeat (4) avanzar(); // 7 x 4 = 28
 
-        verificar(devolver == 20, "Primer ingreso de 20");
+        verificar(devolver == 28, "Acumulado inicial de 28");
 
-        monedas = 4'd15;
-        avanzar();
+        avanzar(); // 28 + 7 = 35 > 31 (debe rechazarse)
 
         ld_monto = 1'b0;
 
-        verificar(devolver == 20, "Se rechaza la suma que supera 31");
+        verificar(devolver == 28, "Se rechaza la suma que supera 31");
 
         // PRUEBA 8: Descuento de inventario
         $display("\nPRUEBA 8: Descuento de inventario");
 
-        producto = 2'b00;
-        dec_inv = 1'b1;
+        productoRegistrado = 2'b00;
+        DS = 1'b1;
 
         avanzar();
 
-        dec_inv = 1'b0;
+        DS = 1'b0;
 
         verificar(DUT.inv_a == 4, "Inventario A disminuye de 5 a 4");
 
@@ -224,22 +224,22 @@ module tb_SubsistemaAritmetico;
         $display("\nPRUEBA 9: Agotar inventario A");
 
         for (i = 0; i < 4; i = i + 1) begin
-            dec_inv = 1'b1;
+            DS = 1'b1;
             avanzar();
         end
 
-        dec_inv = 1'b0;
+        DS = 1'b0;
         #1;
 
         verificar(DUT.inv_a == 0, "Inventario A llega a cero");
-        verificar(hay_stock == 1'b0, "No hay unidades disponibles");
+        verificar(E == 1'b0, "No hay unidades disponibles");
 
-        // PRUEBA 10: Comprobar que clr no borra el inventario
+        // PRUEBA 10: Comprobar que restartTick no borra el inventario
         $display("\nPRUEBA 10: Limpieza de credito");
 
-        clr = 1'b1;
+        restartTick = 1'b1;
         avanzar();
-        clr = 1'b0;
+        restartTick = 1'b0;
 
         verificar(DUT.inv_a == 0, "El inventario se conserva");
         verificar(devolver == 0, "El monto se reinicia");
