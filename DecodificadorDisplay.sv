@@ -1,4 +1,4 @@
-module DisplayGeneral (
+module DisplayGeneral #(
     parameter SEG_ACTIVE_LOW = 0,
     parameter DIG_ACTIVE_LOW = 0
 )(
