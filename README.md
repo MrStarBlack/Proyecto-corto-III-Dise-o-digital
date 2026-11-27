@@ -20,11 +20,23 @@ Tercer proyecto de Diseño Lógico encofado en el análisis y desarrollo de una 
 
 [5] William James Dally y R. Curtis Harting. Digital Design: A Systems Approach. Cambridge University Press, 2012.
 
-[6] Sarah L. Harris, David Money Harris. Digital Design and Computer Architecture. ARM® Edition. 2015
-
+[6] Sarah L. Harris, David Money Harris. Digital Design and Computer Architecture. ARM® Edition. 201
 ## 3. Desarrollo
 ### 3.0 Descripción general del proyecto
-El proyecto consiste en el diseño e implementación de un sistema digital sincrónico mediante el uso de SystemVerilog y la FPGA Tang Nano 9K. El objetivo principal es diseñar e implementar en una FPGA un sistema digital sincrónico controlado por máquinas de estado finito, utilizando lenguajes de descripción de hardware. Se debe realizar la resta aritmética entre ambos y mostrar el resultado, incluyendo su signo, en cuatro displays de siete segmentos.
+El proyecto consiste en hacer una simulación de máquina expendedora, la cual mediante DIP-Switches se introducen monedas de 100 colones para poder comprar 3 distintos productos: A,B,C. Estos productos también se pueden seleccionar con DIP-Switches. Una vez se escoge el producto y su monto, el sistema deberá saber si se puede comprar y devolver el cambio, o si no le alcanza al usuario y hacer el retorno de su dinero.
 
-Para llevar a cabo este proceso, el sistema se divide en diferentes subsistemas funcionales. El primero se encarga de detectar las teclas presionadas, sincronizar las señales de entrada y eliminar el rebote mecánico para permitir el ingreso correcto de los operandos. Posteriormente, el subsistema aritmético procesa los números almacenados y calcula la diferencia mediante el procedimiento de suma en complemento a la base, sin utilizar directamente el operador de resta. 
-Finalmente, el subsistema de despliegue convierte el resultado a su representación decimal y controla la multiplexación de los cuatro displays de siete segmentos para mostrar los números ingresados o el resultado de la operación. Todos los bloques se integran mediante un módulo superior y funcionan utilizando el reloj de 27 MHz de la FPGA, con bases de tiempo adicionales para controlar los procesos que requieren una frecuencia menor. Además, el proyecto incluye la construcción y evaluación de circuitos digitales secuenciales, como contadores sincrónicos y asincrónicos, así como cerrojos SR y D, cuyo comportamiento se analiza mediante mediciones con un osciloscopio o analizador lógico.
+Cada producto tiene un Stock o inventario de 3 unidades, que se reestableceran con un reset global. Para iniciar la maquina expendedora se deberá presionar un botón "start" y cuando se termine de usar deberá presionarse un botón "restart" para volver al ciclo. Evidentemente se deberá utilizar una máquina de estados para esto. Para lograr todas estas funciones la maquina expendedora utilizará 5 subsistemas:
+
+1. Subsistema de lectura de producto y monedas:
+
+   Este subsistema se encargará de leer los DIP-Switches que anteriormente se mencionaron serán utilizados para escoger el producto y la cantidad de monedas de 100 colones que se quieren ingresar.
+2.Subsistema de Control:
+Este subsistema será el encargado de literalmente controlar el flujo dentro de la máquina expendedora, ya que este activará cada señal de salida dependiendo del estado de dos variables, la existencia del producto seleccionado y el crédito (cantidad de monedas). Por como se decidió armar este subsistema, se escogió una máquina de estados de Moore.
+3.Subsistema aritmético de crédito y vuelto:
+
+  Este subsistema forma la ruta de datos controlada por la FSM del subsistema de control. Contiene, como mínimo, un registro de precio dependiendo del producto seleccionado, un registro con la disponibilidad de inventario para cada producto y la lógica para calcular el monto ingresado, el monto faltante y el vuelto, siempre de manera sincrónica y bajo las señales de control que genere la FSM (cargar precio, cargar monto ingresado, calcular vuelto, disminuir inventario, etc.). Se podrá usar de manera inmediata el operador “+” para acumular el crédito, y el operador “-” para calcular vueltos, todo en complemento a 2. Si hay un faltante (precio − monto o crédito
+ingresado), la máquina debe volver al inicio, devolviendo todas las monedas. La condición “el crédito cubre el precio” deberá obtenerse a partir del signo o de esa resta, y no con un operador de comparación. El ancho de palabra de los registros queda a criterio del grupo, pero deberá justificarse en la bitácora.
+
+4.  Subsistema de despliegue en display de 7 segmentos:
+
+Este subsistema toma los datos en código binario del vuelto a desplegar y los despliega en forma decimal en los cuatro dispositivos de 7 segmentos, con el sistema de refresco diseñado en el proyecto anterior. Como un apartado extra (25 %), se considerará la opción de que el 7 segmentos despliegue el código del producto seleccionado, el monto ingresado en monedas y el vuelto, según un protocolo de selección que puede escoger el grupo.
