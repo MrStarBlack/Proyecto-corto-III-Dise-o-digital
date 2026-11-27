@@ -2,8 +2,8 @@ module DecodificadorDisplay #(
     parameter SEG_ACTIVE_LOW = 0,
     parameter DIG_ACTIVE_LOW = 0
 )(
-    input logic clk, rst,
-    input logic [1:0] modo, producto,
+    input logic clk, reset,
+    input logic [1:0] modo, productoRegistrado,
     input logic [5:0] monto,
     input logic [4:0] vuelto,
     output logic [6:0] seg,
@@ -24,7 +24,7 @@ module DecodificadorDisplay #(
         d3 = 0; d2 = 0; d1 = 0; d0 = 0;
 
         case (modo)
-            2'b00: d0 = producto + 1;
+            2'b00: d0 = productoRegistrado + 1;
             2'b01: begin
                 d1 = monto / 10;
                 d0 = monto % 10;
@@ -37,8 +37,8 @@ module DecodificadorDisplay #(
     end
 
     // Contador de refresco (Se obtuvo de la presentación Useful Circuits, página 26)
-    always_ff @(posedge clk or posedge rst)
-        if (rst)
+    always_ff @(posedge clk or posedge reset)
+        if (reset)
             q_reg <= 0;
         else
             q_reg <= q_reg + 1'b1;
@@ -95,8 +95,8 @@ module DecodificadorDisplay #(
     end
 
     // Salidas registradas
-    always_ff @(posedge clk or posedge rst) begin
-        if (rst) begin
+    always_ff @(posedge clk or posedge reset) begin
+        if (reset) begin
             seg <= SEG_ACTIVE_LOW ? 7'h7F : 7'h00;
             dig <= DIG_ACTIVE_LOW ? 4'hF : 4'h0;
         end
