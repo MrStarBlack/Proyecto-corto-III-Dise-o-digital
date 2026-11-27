@@ -72,7 +72,7 @@ module DisplayGeneral (
 
     // Decodificador de 7 segmentos (Se obtuvo de la plantilla Useful Circuits, página 7)
     always_comb begin
-        case (dato_display;)
+        case (dato_display)
             //                abc_defg
             0: segmentos = 7'b111_1110;
             1: segmentos = 7'b011_0000;
