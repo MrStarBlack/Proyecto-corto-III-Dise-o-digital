@@ -1,9 +1,9 @@
 `timescale 1ns/1ps
 
-module tb_DisplayGeneral;
+module tb_DecodificadorDisplay;
 
-    logic clk, rst;
-    logic [1:0] modo, producto;
+    logic clk, reset;
+    logic [1:0] modo, productoRegistrado;
     logic [5:0] monto;
     logic [4:0] vuelto;
     logic [6:0] seg;
@@ -11,11 +11,11 @@ module tb_DisplayGeneral;
 
     integer errores = 0;
 
-    DisplayGeneral uut (
+    DecodificadorDisplay uut (
         .clk(clk),
-        .rst(rst),
+        .reset(reset),
         .modo(modo),
-        .producto(producto),
+        .productoRegistrado(productoRegistrado),
         .monto(monto),
         .vuelto(vuelto),
         .seg(seg),
@@ -47,17 +47,17 @@ module tb_DisplayGeneral;
 
     initial begin
         clk = 0;
-        rst = 1;
+        reset = 1;
         modo = 0;
-        producto = 0;
+        productoRegistrado = 0;
         monto = 0;
         vuelto = 0;
 
         #20;
-        rst = 0;
+        reset = 0;
 
         // PRUEBA 1: Mostrar producto 3
-        producto = 2;
+        productoRegistrado = 2;
         modo = 2'b00;
 
         revisar(2'b11, 7'b1111001, 4'b1000);
@@ -88,10 +88,6 @@ module tb_DisplayGeneral;
             $display("CANTIDAD DE ERRORES: %d", errores);
 
         $finish;
-    end
-
-endmodule
-
     end
 
 endmodule
