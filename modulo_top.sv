@@ -1,14 +1,13 @@
-
 `timescale 1ns/1ps
 
 module modulo_top #(
     parameter N_DEBOUNCE     = 19,
     parameter ACTIVE_LOW_RST = 1,
     parameter ACTIVE_LOW_BTN = 1,
+    parameter ACTIVE_LOW_SW  = 0,
     parameter SEG_ACTIVE_LOW = 1,
     parameter DIG_ACTIVE_LOW = 1
 )(
-
     input  logic       clk,
     input  logic       reset_global,
     input  logic       start,
@@ -33,9 +32,11 @@ module modulo_top #(
 );
 
     logic reset_int;
-
     logic start_in;
     logic restart_in;
+    logic [1:0] producto_in;
+    logic [3:0] moneda_in;
+
     logic startTick;
     logic restartTick;
 
@@ -48,187 +49,130 @@ module modulo_top #(
     logic [9:0] vuelto;
     logic [9:0] devolver;
 
-    logic transaction_active;
-    logic start_accept;
-    logic restart_accept;
-    logic [1:0] start_pipe;
-    logic mostrar_devolucion;
+    logic       transaction_active;
+    logic       start_accept;
+    logic       restart_accept;
+    logic [2:0] start_pipe;
 
-    // Reset y pulsadores
-    assign reset_int =
-        ACTIVE_LOW_RST ? ~reset_global : reset_global;
+    // Polaridad de entradas fisicas
+    assign reset_int   = ACTIVE_LOW_RST ? ~reset_global : reset_global;
+    assign start_in    = ACTIVE_LOW_BTN ? ~start        : start;
+    assign restart_in  = ACTIVE_LOW_BTN ? ~restart      : restart;
+    assign producto_in = ACTIVE_LOW_SW  ? ~producto     : producto;
+    assign moneda_in   = ACTIVE_LOW_SW  ? ~moneda       : moneda;
 
-    assign start_in =
-        ACTIVE_LOW_BTN ? ~start : start;
-
-    assign restart_in =
-        ACTIVE_LOW_BTN ? ~restart : restart;
-
-    // Debouncer
+    // Debouncer START
     Debounce #(
         .N(N_DEBOUNCE)
     ) u_debounce_start (
-        .clk(clk),
-        .reset(reset_int),
-        .sw(start_in),
+        .clk     (clk),
+        .reset   (reset_int),
+        .sw      (start_in),
         .db_level(),
-        .db_tick(startTick)
+        .db_tick (startTick)
     );
 
-    //Debouncer reset
+    // Debouncer RESTART
     Debounce #(
         .N(N_DEBOUNCE)
     ) u_debounce_restart (
-        .clk(clk),
-        .reset(reset_int),
-        .sw(restart_in),
+        .clk     (clk),
+        .reset   (reset_int),
+        .sw      (restart_in),
         .db_level(),
-        .db_tick(restartTick)
+        .db_tick (restartTick)
     );
 
-    //Registros
-    assign start_accept =
-        startTick & ~transaction_active;
-
-    assign restart_accept =
-        restartTick & (LR | (VD & ~DS));
+    // Registros de captura de transaccion
+    assign start_accept   = startTick & ~transaction_active;
+    assign restart_accept = restartTick & (LR | (VD & ~DS));
 
     always_ff @(posedge clk or posedge reset_int) begin
-
         if (reset_int) begin
-
             transaction_active <= 1'b0;
             productoRegistrado <= 2'b00;
             coinsregistradas   <= 4'b0000;
-
         end
-
         else begin
-
             if (start_accept) begin
-
-                productoRegistrado <= producto;
-                coinsregistradas   <= moneda;
-
+                productoRegistrado <= producto_in;
+                coinsregistradas   <= moneda_in;
                 transaction_active <= 1'b1;
-
             end
-
             else if (restart_accept) begin
-
                 transaction_active <= 1'b0;
-
             end
-
         end
-
     end
 
-    // Carga de la aritmetica
+    // Secuencia de carga aritmetica (3 ciclos: cargar -> restar -> activar FSM)
     always_ff @(posedge clk or posedge reset_int) begin
-
         if (reset_int)
-            start_pipe <= 2'b00;
-
+            start_pipe <= 3'b000;
         else
-            start_pipe <= {start_pipe[0], start_accept};
-
+            start_pipe <= {start_pipe[1:0], start_accept};
     end
 
-    assign mostrar_devolucion =
-        falta | (LR & ~E);
-
-    // Aritmetica
+    // Subsistema Aritmetico
     SubsistemaAritmetico u_aritmetico (
-
-        .clk                (clk),
-        .reset              (reset_int),
-
-        .productoRegistrado (productoRegistrado),
-        .coinsregistradas   (coinsregistradas),
-
-        .ld_precio          (start_pipe[0]),
-        .ld_monto           (start_pipe[0]),
-        .calc_vuelto        (start_pipe[1]),
-
-        .DS                 (DS),
-        .restartTick        (restart_accept),
-
-        .E                  (E),
-        .falta              (falta),
-        .C                  (C),
-
-        .monto              (monto),
-        .vuelto             (vuelto),
-        .devolver           (devolver)
-
+        .clk               (clk),
+        .reset             (reset_int),
+        .productoRegistrado(productoRegistrado),
+        .coinsregistradas  (coinsregistradas),
+        .ld_precio         (start_pipe[0]),
+        .ld_monto          (start_pipe[0]),
+        .calc_vuelto       (start_pipe[1]),
+        .DS                (DS),
+        .restartTick       (restart_accept),
+        .E                 (E),
+        .falta             (falta),
+        .C                 (C),
+        .monto             (monto),
+        .vuelto            (vuelto),
+        .devolver          (devolver)
     );
 
     // Subsistema de Control
     SubsistemaControl u_control (
-
-        .clk         (clk),
-        .reset       (reset_int),
-
-        .E           (E),
-        .C           (C),
-
-        .startTick   (start_pipe[1]),
-        .restartTick (restart_accept),
-
-        .LE           (LE),
-        .LR           (LR),
-        .DS           (DS),
-        .VD           (VD)
-
+        .clk        (clk),
+        .reset      (reset_int),
+        .E          (E),
+        .C          (C),
+        .startTick  (start_pipe[2]),
+        .restartTick(restart_accept),
+        .LE         (LE),
+        .LR         (LR),
+        .DS         (DS),
+        .VD         (VD)
     );
 
-    
+    // Subsistema de Despliegue en Display
     DecodificadorDisplay #(
         .SEG_ACTIVE_LOW(SEG_ACTIVE_LOW),
         .DIG_ACTIVE_LOW(DIG_ACTIVE_LOW)
     ) u_display (
-
         .clk     (clk),
         .reset   (reset_int),
-
         .vuelto  (vuelto),
         .devolver(devolver),
         .LR      (LR),
         .VD      (VD),
-
         .seg     (seg),
         .dig     (dig)
-
     );
 
-    // Productos
-    assign led_producto_A =
-        LE && (productoRegistrado == 2'b00);
+    // LEDs de productos entregados
+    assign led_producto_A = LE && (productoRegistrado == 2'b00);
+    assign led_producto_B = LE && (productoRegistrado == 2'b01);
+    assign led_producto_C = LE && (productoRegistrado == 2'b10);
 
-    assign led_producto_B =
-        LE && (productoRegistrado == 2'b01);
+    // LEDs de productos agotados
+    assign led_agotado_A  = LR && !E && (productoRegistrado == 2'b00);
+    assign led_agotado_B  = LR && !E && (productoRegistrado == 2'b01);
+    assign led_agotado_C  = LR && !E && (productoRegistrado == 2'b10);
 
-    assign led_producto_C =
-        LE && (productoRegistrado == 2'b10);
-
-    // Productos agotados
-    assign led_agotado_A =
-        LR && !E && (productoRegistrado == 2'b00);
-
-    assign led_agotado_B =
-        LR && !E && (productoRegistrado == 2'b01);
-
-    assign led_agotado_C =
-        LR && !E && (productoRegistrado == 2'b10);
-
-    //Retorno y Vuelto
-    assign led_retorno = LR;
-
-    assign led_vuelto = VD && (vuelto > 10'd0);
-
-endmodule
-
-    assign led_vuelto = VD && (vuelto > 10'd0);
+    // LEDs de retorno y vuelto
+    assign led_retorno    = LR;
+    assign led_vuelto     = VD && (vuelto > 10'd0);
 
 endmodule
