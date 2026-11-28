@@ -30,14 +30,15 @@ module Debounce #(parameter N = 19)(
     assign q_next = q_load ? {N{1'b1}} :
                     q_dec  ? q_reg - 1'b1 :
                              q_reg;
-    assign q_zero = (q_next == {N{1'b0}});
+
+    // Detectar si el contador actual llego a cero
+    assign q_zero = (q_reg == {{N-1{1'b0}}, 1'b1});
 
     // control path (FSM): genera las senales de control del data path
     always_comb begin
         state_next = state_reg;
         q_load     = 1'b0;
         q_dec      = 1'b0;
-        db_tick    = 1'b1; // valor por defecto seguro
         db_tick    = 1'b0;
         db_level   = 1'b0;
         case (state_reg)
