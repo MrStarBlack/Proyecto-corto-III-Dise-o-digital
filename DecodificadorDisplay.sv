@@ -120,4 +120,3 @@ module DecodificadorDisplay #(
     assign dig = DIG_ACTIVE_LOW ?
                  dig_raw : ~dig_raw;
 endmodule
-
