@@ -25,38 +25,66 @@ module DecodificadorDisplay #(
             rcnt <= rcnt + 1'b1;
     end
 
-    // 2. Seleccion del dinero que se mostrara
-    logic [9:0] cantidad;
+    // 2. Registro de entrada del valor a desplegar
+    logic [9:0] cantidad_reg;
 
-    always_comb begin
-        if (LR)
-            cantidad = devolver;
+    always_ff @(posedge clk or posedge reset) begin
+        if (reset)
+            cantidad_reg <= 10'd0;
+        else if (LR)
+            cantidad_reg <= devolver;
         else if (VD)
-            cantidad = vuelto;
+            cantidad_reg <= vuelto;
         else
-            cantidad = 10'd0;
+            cantidad_reg <= 10'd0;
     end
 
-    // 3. Conversion Binario (10 bits) a BCD (4 digitos) mediante Double Dabble
-    logic [15:0] bcd_comb;
+    // 3. Conversion Binario a BCD en 2 etapas de 5 bits (corta la profundidad logica a la mitad)
+    logic [15:0] bcd_s1_comb;
+    logic [15:0] bcd_s1_reg;
+    logic [4:0]  rem_s1_reg;
+    integer      i;
+
+    always_comb begin
+        bcd_s1_comb = 16'd0;
+        for (i = 9; i >= 5; i = i - 1) begin
+            if (bcd_s1_comb[3:0]   >= 4'd5) bcd_s1_comb[3:0]   = bcd_s1_comb[3:0]   + 4'd3;
+            if (bcd_s1_comb[7:4]   >= 4'd5) bcd_s1_comb[7:4]   = bcd_s1_comb[7:4]   + 4'd3;
+            if (bcd_s1_comb[11:8]  >= 4'd5) bcd_s1_comb[11:8]  = bcd_s1_comb[11:8]  + 4'd3;
+            if (bcd_s1_comb[15:12] >= 4'd5) bcd_s1_comb[15:12] = bcd_s1_comb[15:12] + 4'd3;
+            bcd_s1_comb = {bcd_s1_comb[14:0], cantidad_reg[i]};
+        end
+    end
+
+    always_ff @(posedge clk or posedge reset) begin
+        if (reset) begin
+            bcd_s1_reg <= 16'd0;
+            rem_s1_reg <= 5'd0;
+        end
+        else begin
+            bcd_s1_reg <= bcd_s1_comb;
+            rem_s1_reg <= cantidad_reg[4:0];
+        end
+    end
+
+    logic [15:0] bcd_s2_comb;
     logic [3:0]  miles;
     logic [3:0]  centenas;
     logic [3:0]  decenas;
     logic [3:0]  unidades;
-    integer      i;
+    integer      j;
 
     always_comb begin
-        bcd_comb = 16'd0;
-        for (i = 9; i >= 0; i = i - 1) begin
-            if (bcd_comb[3:0]   >= 4'd5) bcd_comb[3:0]   = bcd_comb[3:0]   + 4'd3;
-            if (bcd_comb[7:4]   >= 4'd5) bcd_comb[7:4]   = bcd_comb[7:4]   + 4'd3;
-            if (bcd_comb[11:8]  >= 4'd5) bcd_comb[11:8]  = bcd_comb[11:8]  + 4'd3;
-            if (bcd_comb[15:12] >= 4'd5) bcd_comb[15:12] = bcd_comb[15:12] + 4'd3;
-            bcd_comb = {bcd_comb[14:0], cantidad[i]};
+        bcd_s2_comb = bcd_s1_reg;
+        for (j = 4; j >= 0; j = j - 1) begin
+            if (bcd_s2_comb[3:0]   >= 4'd5) bcd_s2_comb[3:0]   = bcd_s2_comb[3:0]   + 4'd3;
+            if (bcd_s2_comb[7:4]   >= 4'd5) bcd_s2_comb[7:4]   = bcd_s2_comb[7:4]   + 4'd3;
+            if (bcd_s2_comb[11:8]  >= 4'd5) bcd_s2_comb[11:8]  = bcd_s2_comb[11:8]  + 4'd3;
+            if (bcd_s2_comb[15:12] >= 4'd5) bcd_s2_comb[15:12] = bcd_s2_comb[15:12] + 4'd3;
+            bcd_s2_comb = {bcd_s2_comb[14:0], rem_s1_reg[j]};
         end
     end
 
-    // Etapa de registro para cortar la ruta critica y cumplir timing a 27 MHz
     always_ff @(posedge clk or posedge reset) begin
         if (reset) begin
             miles    <= 4'd0;
@@ -65,10 +93,10 @@ module DecodificadorDisplay #(
             unidades <= 4'd0;
         end
         else begin
-            miles    <= bcd_comb[15:12];
-            centenas <= bcd_comb[11:8];
-            decenas  <= bcd_comb[7:4];
-            unidades <= bcd_comb[3:0];
+            miles    <= bcd_s2_comb[15:12];
+            centenas <= bcd_s2_comb[11:8];
+            decenas  <= bcd_s2_comb[7:4];
+            unidades <= bcd_s2_comb[3:0];
         end
     end
 
