@@ -8,9 +8,6 @@ module modulo_top #(
     parameter SEG_ACTIVE_LOW = 1,
     parameter DIG_ACTIVE_LOW = 1
 )(
-    // =========================================
-    // ENTRADAS FISICAS
-    // =========================================
 
     input  logic       clk,
     input  logic       reset_global,
@@ -20,10 +17,6 @@ module modulo_top #(
     input  logic [1:0] producto,
     input  logic [3:0] moneda,
     input  logic [1:0] modo_display,
-
-    // =========================================
-    // SALIDAS FISICAS
-    // =========================================
 
     output logic       led_producto_A,
     output logic       led_producto_B,
@@ -40,39 +33,28 @@ module modulo_top #(
     output logic [3:0] dig
 );
 
-    // =========================================
-    // 1. SENALES INTERNAS
-    // =========================================
-
     logic reset_int;
 
     logic start_in;
     logic restart_in;
-
     logic startTick;
     logic restartTick;
 
     logic [1:0] productoRegistrado;
     logic [3:0] coinsregistradas;
-
     logic E, C, falta;
     logic LE, LR, DS, VD;
 
-    // SENALIZACION ARITMETICA DE 10 BITS
     logic [9:0] monto;
     logic [9:0] vuelto;
     logic [9:0] devolver;
 
     logic transaction_active;
-
     logic start_accept;
     logic restart_accept;
-
     logic [1:0] start_pipe;
 
-    // =========================================
-    // 2. POLARIDAD DE RESET Y PULSADORES
-    // =========================================
+    // Reset y pulsadores
 
     assign reset_int =
         ACTIVE_LOW_RST ? ~reset_global : reset_global;
@@ -83,10 +65,7 @@ module modulo_top #(
     assign restart_in =
         ACTIVE_LOW_BTN ? ~restart : restart;
 
-    // =========================================
-    // 3. ANTIRREBOTE START
-    // =========================================
-
+    // Debouncer
     Debounce #(
         .N(N_DEBOUNCE)
     ) u_debounce_start (
@@ -97,9 +76,7 @@ module modulo_top #(
         .db_tick(startTick)
     );
 
-    // =========================================
-    // 4. ANTIRREBOTE RESTART
-    // =========================================
+    //Debouncer reset
 
     Debounce #(
         .N(N_DEBOUNCE)
@@ -111,10 +88,7 @@ module modulo_top #(
         .db_tick(restartTick)
     );
 
-    // =========================================
-    // 5. REGISTRO DE TRANSACCION
-    // =========================================
-
+    //Registros
     assign start_accept =
         startTick & ~transaction_active;
 
@@ -152,10 +126,7 @@ module modulo_top #(
 
     end
 
-    // =========================================
-    // 6. SECUENCIA DE CARGA ARITMETICA
-    // =========================================
-
+    // Carga de la aritmetica
     always_ff @(posedge clk or posedge reset_int) begin
 
         if (reset_int)
@@ -166,10 +137,7 @@ module modulo_top #(
 
     end
 
-    // =========================================
-    // 7. SUBSISTEMA ARITMETICO
-    // =========================================
-
+    // Aritmetica
     SubsistemaAritmetico u_aritmetico (
 
         .clk                (clk),
@@ -195,10 +163,7 @@ module modulo_top #(
 
     );
 
-    // =========================================
-    // 8. SUBSISTEMA DE CONTROL
-    // =========================================
-
+    // Subsistema de Control
     SubsistemaControl u_control (
 
         .clk         (clk),
@@ -234,10 +199,8 @@ module modulo_top #(
         .dig     (dig)
 
     );
-    // =========================================
-    // 10. LEDS DE PRODUCTOS
-    // =========================================
 
+    // Productos
     assign led_producto_A =
         LE && (productoRegistrado == 2'b00);
 
@@ -247,10 +210,7 @@ module modulo_top #(
     assign led_producto_C =
         LE && (productoRegistrado == 2'b10);
 
-    // =========================================
-    // 11. LEDS DE PRODUCTOS AGOTADOS
-    // =========================================
-
+    // Productos agotados
     assign led_agotado_A =
         LR && !E && (productoRegistrado == 2'b00);
 
@@ -260,11 +220,12 @@ module modulo_top #(
     assign led_agotado_C =
         LR && !E && (productoRegistrado == 2'b10);
 
-    // =========================================
-    // 12. LEDS DE RETORNO Y VUELTO
-    // =========================================
-
+    //Retorno y Vuelto
     assign led_retorno = LR;
+
+    assign led_vuelto = VD && (vuelto > 10'd0);
+
+endmodule
 
     assign led_vuelto = VD && (vuelto > 10'd0);
 
