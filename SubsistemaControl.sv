@@ -45,6 +45,3 @@ module SubsistemaControl (
     assign DS = (state == S3);
     assign VD = (state == S3) || (state == S4);
 endmodule
-    assign DS = (state == S3);
-    assign VD = (state == S3) || (state == S4);
-endmodule
