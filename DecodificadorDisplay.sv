@@ -1,7 +1,7 @@
 `timescale 1ns/1ps
 
 module DecodificadorDisplay #(
-    parameter SEG_ACTIVE_LOW = 0, // 0: segmentos activos en alto (display actual)
+    parameter SEG_ACTIVE_LOW = 0, // 0: segmentos activos en alto
     parameter DIG_ACTIVE_LOW = 1  // 1: seleccion de digitos activa en bajo
 )(
     input  logic       clk,
@@ -15,7 +15,7 @@ module DecodificadorDisplay #(
     output logic [3:0] dig
 );
 
-    // Contador para refrescar los cuatro displays (~412 Hz por digito a 27 MHz)
+    // 1. Contador para refrescar los cuatro displays (~412 Hz por digito a 27 MHz)
     logic [15:0] rcnt;
 
     always_ff @(posedge clk or posedge reset) begin
@@ -25,7 +25,7 @@ module DecodificadorDisplay #(
             rcnt <= rcnt + 1'b1;
     end
 
-    // Seleccion del dinero que se mostrara
+    // 2. Seleccion del dinero que se mostrara
     logic [9:0] cantidad;
 
     always_comb begin
@@ -37,26 +37,42 @@ module DecodificadorDisplay #(
             cantidad = 10'd0;
     end
 
-    // Conversion de binario a decimal
-    logic [9:0] miles_full, centenas_full, decenas_full, unidades_full;
-    logic [3:0] miles;
-    logic [3:0] centenas;
-    logic [3:0] decenas;
-    logic [3:0] unidades;
+    // 3. Conversion Binario (10 bits) a BCD (4 digitos) mediante Double Dabble
+    logic [15:0] bcd_comb;
+    logic [3:0]  miles;
+    logic [3:0]  centenas;
+    logic [3:0]  decenas;
+    logic [3:0]  unidades;
+    integer      i;
 
     always_comb begin
-        miles_full    = cantidad / 10'd1000;
-        centenas_full = (cantidad % 10'd1000) / 10'd100;
-        decenas_full  = (cantidad % 10'd100) / 10'd10;
-        unidades_full = cantidad % 10'd10;
-
-        miles         = miles_full[3:0];
-        centenas      = centenas_full[3:0];
-        decenas       = decenas_full[3:0];
-        unidades      = unidades_full[3:0];
+        bcd_comb = 16'd0;
+        for (i = 9; i >= 0; i = i - 1) begin
+            if (bcd_comb[3:0]   >= 4'd5) bcd_comb[3:0]   = bcd_comb[3:0]   + 4'd3;
+            if (bcd_comb[7:4]   >= 4'd5) bcd_comb[7:4]   = bcd_comb[7:4]   + 4'd3;
+            if (bcd_comb[11:8]  >= 4'd5) bcd_comb[11:8]  = bcd_comb[11:8]  + 4'd3;
+            if (bcd_comb[15:12] >= 4'd5) bcd_comb[15:12] = bcd_comb[15:12] + 4'd3;
+            bcd_comb = {bcd_comb[14:0], cantidad[i]};
+        end
     end
 
-    // Seleccion del digito con supresion de ceros a la izquierda
+    // Etapa de registro para cortar la ruta critica y cumplir timing a 27 MHz
+    always_ff @(posedge clk or posedge reset) begin
+        if (reset) begin
+            miles    <= 4'd0;
+            centenas <= 4'd0;
+            decenas  <= 4'd0;
+            unidades <= 4'd0;
+        end
+        else begin
+            miles    <= bcd_comb[15:12];
+            centenas <= bcd_comb[11:8];
+            decenas  <= bcd_comb[7:4];
+            unidades <= bcd_comb[3:0];
+        end
+    end
+
+    // 4. Seleccion del digito con supresion de ceros a la izquierda
     logic [3:0] digito;
     logic [3:0] dig_raw;
     logic       blank;
@@ -70,7 +86,7 @@ module DecodificadorDisplay #(
             2'b00: begin
                 dig_raw = 4'b0001; // Unidades (dig[0])
                 digito  = unidades;
-                blank   = 1'b0;    // Siempre muestra al menos el 0
+                blank   = 1'b0;
             end
 
             2'b01: begin
@@ -102,7 +118,7 @@ module DecodificadorDisplay #(
             dig_raw = 4'b0000;
     end
 
-    // Decodificacion de los segmentos abcdefg (seg[6]=a ... seg[0]=g)
+    // 5. Decodificacion de los segmentos abcdefg (seg[6]=a ... seg[0]=g)
     logic [6:0] seg_raw;
 
     always_comb begin
@@ -127,7 +143,7 @@ module DecodificadorDisplay #(
         end
     end
 
-    // Salidas registradas con reinicio sincronizado al reset global
+    // 6. Salidas registradas con reinicio sincronizado al reset global
     always_ff @(posedge clk or posedge reset) begin
         if (reset) begin
             seg <= SEG_ACTIVE_LOW ? 7'h7F : 7'h00;
