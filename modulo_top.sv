@@ -16,7 +16,6 @@ module modulo_top #(
 
     input  logic [1:0] producto,
     input  logic [3:0] moneda,
-    input  logic [1:0] modo_display,
 
     output logic       led_producto_A,
     output logic       led_producto_B,
@@ -53,9 +52,9 @@ module modulo_top #(
     logic start_accept;
     logic restart_accept;
     logic [1:0] start_pipe;
+    logic mostrar_devolucion;
 
     // Reset y pulsadores
-
     assign reset_int =
         ACTIVE_LOW_RST ? ~reset_global : reset_global;
 
@@ -77,7 +76,6 @@ module modulo_top #(
     );
 
     //Debouncer reset
-
     Debounce #(
         .N(N_DEBOUNCE)
     ) u_debounce_restart (
@@ -137,6 +135,9 @@ module modulo_top #(
 
     end
 
+    assign mostrar_devolucion =
+        falta | (LR & ~E);
+
     // Aritmetica
     SubsistemaAritmetico u_aritmetico (
 
@@ -193,7 +194,8 @@ module modulo_top #(
 
         .vuelto  (vuelto),
         .devolver(devolver),
-        .falta   (falta),
+        .LR      (LR),
+        .VD      (VD),
 
         .seg     (seg),
         .dig     (dig)
