@@ -5,13 +5,13 @@ module LecturaHexadecimal  #(parameter N=19) (
     input logic clk,
     input logic reset,
     input logic[1:0] PROD_SEL,
-    input logic[2:0] IN_COINS,
+    input logic[3:0] IN_COINS,
     input logic start,
     input logic restart,
 
     //luego las salidas
     output logic[1:0] productoRegistrado,
-    output logic[2:0] coinsregistradas,
+    output logic[3:0] coinsregistradas,
     output logic startTick,
     output logic restartTick
 );
@@ -43,6 +43,9 @@ module flopren (                                    //esta plantilla la saque de
 );
     // enable and asynchronous reset
     always_ff @(posedge clk, posedge reset)
+        if (reset)   q <= 4'b0;
+        else if (en) q <= d;
+endmodule
         if (reset)   q <= 4'b0;
         else if (en) q <= d;
 endmodule
