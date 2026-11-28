@@ -49,13 +49,13 @@ module SubsistemaAritmetico (
             end
 
             2'b01: begin
-                precio_sel = 10'd200;
+                precio_sel = 10'd275;
                 E = (inv_b > 0);
             end
 
             2'b10: begin
                 precio_sel = 10'd400;
-                E = (inv_c > 0);
+                E = (inv_c > 0);    
             end
 
             default: begin
@@ -131,6 +131,7 @@ module SubsistemaAritmetico (
             end
         end
     end
+
 
     //Salidas Aritmeticas
     assign falta = diferencia[10];
