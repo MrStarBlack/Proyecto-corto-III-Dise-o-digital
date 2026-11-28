@@ -39,51 +39,72 @@ module DecodificadorDisplay #(
             cantidad_reg <= 10'd0;
     end
 
-    // 3. Conversion Binario a BCD en 2 etapas de 5 bits (cierra timing a 27 MHz)
-    logic [15:0] bcd_s1_comb;
-    logic [15:0] bcd_s1_reg;
-    logic [4:0]  rem_s1_reg;
-    integer      i;
+    // 3. Conversion Binario a BCD en 2 etapas registradas (sin divisiones ni lazos for)
+    // Etapa 1: calcula miles y centenas
+    logic [3:0] miles_comb;
+    logic [3:0] centenas_comb;
+    logic [9:0] rem_cent_comb;
 
     always_comb begin
-        bcd_s1_comb = 16'd0;
-        for (i = 9; i >= 5; i = i - 1) begin
-            if (bcd_s1_comb[3:0]   >= 4'd5) bcd_s1_comb[3:0]   = bcd_s1_comb[3:0]   + 4'd3;
-            if (bcd_s1_comb[7:4]   >= 4'd5) bcd_s1_comb[7:4]   = bcd_s1_comb[7:4]   + 4'd3;
-            if (bcd_s1_comb[11:8]  >= 4'd5) bcd_s1_comb[11:8]  = bcd_s1_comb[11:8]  + 4'd3;
-            if (bcd_s1_comb[15:12] >= 4'd5) bcd_s1_comb[15:12] = bcd_s1_comb[15:12] + 4'd3;
-            bcd_s1_comb = {bcd_s1_comb[14:0], cantidad_reg[i]};
+        if (cantidad_reg >= 10'd1000) begin
+            miles_comb    = 4'd1;
+            rem_cent_comb = cantidad_reg - 10'd1000;
         end
+        else begin
+            miles_comb    = 4'd0;
+            rem_cent_comb = cantidad_reg;
+        end
+
+        if      (rem_cent_comb >= 10'd900) begin centenas_comb = 4'd9; rem_cent_comb = rem_cent_comb - 10'd900; end
+        else if (rem_cent_comb >= 10'd800) begin centenas_comb = 4'd8; rem_cent_comb = rem_cent_comb - 10'd800; end
+        else if (rem_cent_comb >= 10'd700) begin centenas_comb = 4'd7; rem_cent_comb = rem_cent_comb - 10'd700; end
+        else if (rem_cent_comb >= 10'd600) begin centenas_comb = 4'd6; rem_cent_comb = rem_cent_comb - 10'd600; end
+        else if (rem_cent_comb >= 10'd500) begin centenas_comb = 4'd5; rem_cent_comb = rem_cent_comb - 10'd500; end
+        else if (rem_cent_comb >= 10'd400) begin centenas_comb = 4'd4; rem_cent_comb = rem_cent_comb - 10'd400; end
+        else if (rem_cent_comb >= 10'd300) begin centenas_comb = 4'd3; rem_cent_comb = rem_cent_comb - 10'd300; end
+        else if (rem_cent_comb >= 10'd200) begin centenas_comb = 4'd2; rem_cent_comb = rem_cent_comb - 10'd200; end
+        else if (rem_cent_comb >= 10'd100) begin centenas_comb = 4'd1; rem_cent_comb = rem_cent_comb - 10'd100; end
+        else                               begin centenas_comb = 4'd0;                                         end
     end
+
+    logic [3:0] miles_s1;
+    logic [3:0] centenas_s1;
+    logic [6:0] rem_99_s1;
 
     always_ff @(posedge clk or posedge reset) begin
         if (reset) begin
-            bcd_s1_reg <= 16'd0;
-            rem_s1_reg <= 5'd0;
+            miles_s1    <= 4'd0;
+            centenas_s1 <= 4'd0;
+            rem_99_s1   <= 7'd0;
         end
         else begin
-            bcd_s1_reg <= bcd_s1_comb;
-            rem_s1_reg <= cantidad_reg[4:0];
+            miles_s1    <= miles_comb;
+            centenas_s1 <= centenas_comb;
+            rem_99_s1   <= rem_cent_comb[6:0];
         end
     end
 
-    logic [15:0] bcd_s2_comb;
-    logic [3:0]  miles;
-    logic [3:0]  centenas;
-    logic [3:0]  decenas;
-    logic [3:0]  unidades;
-    integer      j;
+    // Etapa 2: calcula decenas y unidades
+    logic [3:0] decenas_comb;
+    logic [6:0] rem_dec_comb;
 
     always_comb begin
-        bcd_s2_comb = bcd_s1_reg;
-        for (j = 4; j >= 0; j = j - 1) begin
-            if (bcd_s2_comb[3:0]   >= 4'd5) bcd_s2_comb[3:0]   = bcd_s2_comb[3:0]   + 4'd3;
-            if (bcd_s2_comb[7:4]   >= 4'd5) bcd_s2_comb[7:4]   = bcd_s2_comb[7:4]   + 4'd3;
-            if (bcd_s2_comb[11:8]  >= 4'd5) bcd_s2_comb[11:8]  = bcd_s2_comb[11:8]  + 4'd3;
-            if (bcd_s2_comb[15:12] >= 4'd5) bcd_s2_comb[15:12] = bcd_s2_comb[15:12] + 4'd3;
-            bcd_s2_comb = {bcd_s2_comb[14:0], rem_s1_reg[j]};
-        end
+        if      (rem_99_s1 >= 7'd90) begin decenas_comb = 4'd9; rem_dec_comb = rem_99_s1 - 7'd90; end
+        else if (rem_99_s1 >= 7'd80) begin decenas_comb = 4'd8; rem_dec_comb = rem_99_s1 - 7'd80; end
+        else if (rem_99_s1 >= 7'd70) begin decenas_comb = 4'd7; rem_dec_comb = rem_99_s1 - 7'd70; end
+        else if (rem_99_s1 >= 7'd60) begin decenas_comb = 4'd6; rem_dec_comb = rem_99_s1 - 7'd60; end
+        else if (rem_99_s1 >= 7'd50) begin decenas_comb = 4'd5; rem_dec_comb = rem_99_s1 - 7'd50; end
+        else if (rem_99_s1 >= 7'd40) begin decenas_comb = 4'd4; rem_dec_comb = rem_99_s1 - 7'd40; end
+        else if (rem_99_s1 >= 7'd30) begin decenas_comb = 4'd3; rem_dec_comb = rem_99_s1 - 7'd30; end
+        else if (rem_99_s1 >= 7'd20) begin decenas_comb = 4'd2; rem_dec_comb = rem_99_s1 - 7'd20; end
+        else if (rem_99_s1 >= 7'd10) begin decenas_comb = 4'd1; rem_dec_comb = rem_99_s1 - 7'd10; end
+        else                         begin decenas_comb = 4'd0; rem_dec_comb = rem_99_s1;         end
     end
+
+    logic [3:0] miles;
+    logic [3:0] centenas;
+    logic [3:0] decenas;
+    logic [3:0] unidades;
 
     always_ff @(posedge clk or posedge reset) begin
         if (reset) begin
@@ -93,10 +114,10 @@ module DecodificadorDisplay #(
             unidades <= 4'd0;
         end
         else begin
-            miles    <= bcd_s2_comb[15:12];
-            centenas <= bcd_s2_comb[11:8];
-            decenas  <= bcd_s2_comb[7:4];
-            unidades <= bcd_s2_comb[3:0];
+            miles    <= miles_s1;
+            centenas <= centenas_s1;
+            decenas  <= decenas_comb;
+            unidades <= rem_dec_comb[3:0];
         end
     end
 
