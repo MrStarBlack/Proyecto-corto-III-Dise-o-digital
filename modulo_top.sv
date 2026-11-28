@@ -161,18 +161,30 @@ module modulo_top #(
         .dig     (dig)
     );
 
-    // LEDs de productos entregados
-    assign led_producto_A = LE && (productoRegistrado == 2'b00);
-    assign led_producto_B = LE && (productoRegistrado == 2'b01);
-    assign led_producto_C = LE && (productoRegistrado == 2'b10);
+    // Salidas de LEDs registradas (elimina la ruta critica hacia los pines fisicos)
+    always_ff @(posedge clk or posedge reset_int) begin
+        if (reset_int) begin
+            led_producto_A <= 1'b0;
+            led_producto_B <= 1'b0;
+            led_producto_C <= 1'b0;
+            led_agotado_A  <= 1'b0;
+            led_agotado_B  <= 1'b0;
+            led_agotado_C  <= 1'b0;
+            led_retorno    <= 1'b0;
+            led_vuelto     <= 1'b0;
+        end
+        else begin
+            led_producto_A <= LE && (productoRegistrado == 2'b00);
+            led_producto_B <= LE && (productoRegistrado == 2'b01);
+            led_producto_C <= LE && (productoRegistrado == 2'b10);
 
-    // LEDs de productos agotados
-    assign led_agotado_A  = LR && !E && (productoRegistrado == 2'b00);
-    assign led_agotado_B  = LR && !E && (productoRegistrado == 2'b01);
-    assign led_agotado_C  = LR && !E && (productoRegistrado == 2'b10);
+            led_agotado_A  <= LR && !E && (productoRegistrado == 2'b00);
+            led_agotado_B  <= LR && !E && (productoRegistrado == 2'b01);
+            led_agotado_C  <= LR && !E && (productoRegistrado == 2'b10);
 
-    // LEDs de retorno y vuelto
-    assign led_retorno    = LR;
-    assign led_vuelto     = VD && (vuelto > 10'd0);
+            led_retorno    <= LR;
+            led_vuelto     <= VD && (vuelto > 10'd0);
+        end
+    end
 
 endmodule
