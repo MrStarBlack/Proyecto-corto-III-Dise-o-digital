@@ -6,7 +6,7 @@ module modulo_top #(
     parameter ACTIVE_LOW_BTN = 1,
     parameter ACTIVE_LOW_SW  = 0,
     parameter SEG_ACTIVE_LOW = 0, // 0: segmentos activos en alto
-    parameter DIG_ACTIVE_LOW = 1  // 1: digitos activos en bajo
+    parameter DIG_ACTIVE_LOW = 0  // 0: transistores NPN activos en alto
 )(
     input  logic       clk,
     input  logic       reset_global,
@@ -161,7 +161,7 @@ module modulo_top #(
         .dig     (dig)
     );
 
-    // Salidas de LEDs registradas (elimina la ruta critica hacia los pines fisicos)
+    // Salidas de LEDs registradas
     always_ff @(posedge clk or posedge reset_int) begin
         if (reset_int) begin
             led_producto_A <= 1'b0;
