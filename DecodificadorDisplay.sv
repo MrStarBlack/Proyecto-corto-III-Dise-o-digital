@@ -1,8 +1,8 @@
 `timescale 1ns/1ps
 
 module DecodificadorDisplay #(
-    parameter SEG_ACTIVE_LOW = 0, // 0: segmentos activos en alto
-    parameter DIG_ACTIVE_LOW = 1  // 1: seleccion de digitos activa en bajo
+    parameter SEG_ACTIVE_LOW = 0, // 0: segmentos activos en alto (catodo comun)
+    parameter DIG_ACTIVE_LOW = 0  // 0: transistores NPN 2N3904 activos con '1' (3.3 V)
 )(
     input  logic       clk,
     input  logic       reset,
@@ -39,7 +39,7 @@ module DecodificadorDisplay #(
             cantidad_reg <= 10'd0;
     end
 
-    // 3. Conversion Binario a BCD en 2 etapas de 5 bits (corta la profundidad logica a la mitad)
+    // 3. Conversion Binario a BCD en 2 etapas de 5 bits (cierra timing a 27 MHz)
     logic [15:0] bcd_s1_comb;
     logic [15:0] bcd_s1_reg;
     logic [4:0]  rem_s1_reg;
@@ -112,25 +112,25 @@ module DecodificadorDisplay #(
 
         case (rcnt[15:14])
             2'b00: begin
-                dig_raw = 4'b0001; // Unidades (dig[0])
+                dig_raw = 4'b0001; // Unidades -> dig[0] (pin 32)
                 digito  = unidades;
                 blank   = 1'b0;
             end
 
             2'b01: begin
-                dig_raw = 4'b0010; // Decenas (dig[1])
+                dig_raw = 4'b0010; // Decenas -> dig[1] (pin 49)
                 digito  = decenas;
                 blank   = (miles == 4'd0) && (centenas == 4'd0) && (decenas == 4'd0);
             end
 
             2'b10: begin
-                dig_raw = 4'b0100; // Centenas (dig[2])
+                dig_raw = 4'b0100; // Centenas -> dig[2] (pin 31)
                 digito  = centenas;
                 blank   = (miles == 4'd0) && (centenas == 4'd0);
             end
 
             2'b11: begin
-                dig_raw = 4'b1000; // Miles (dig[3])
+                dig_raw = 4'b1000; // Miles -> dig[3] (pin 48)
                 digito  = miles;
                 blank   = (miles == 4'd0);
             end
