@@ -1,0 +1,98 @@
+# CLOCK
+IO_LOC "clk" 52;
+IO_PORT "clk" IO_TYPE=LVCMOS33;
+
+# ST y RS
+IO_LOC "start" 36;
+IO_PORT "start" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+
+IO_LOC "restart" 28;
+IO_PORT "restart" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+
+# Dip Switch de los productos
+IO_LOC "producto[0]" 29;
+IO_PORT "producto[0]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+
+IO_LOC "producto[1]" 30;
+IO_PORT "producto[1]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+
+# Dip Switch del ingreso de monedas: (4 bits: [3:0])
+IO_LOC "moneda[0]" 33;
+IO_PORT "moneda[0]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+
+IO_LOC "moneda[1]" 34;
+IO_PORT "moneda[1]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+
+IO_LOC "moneda[2]" 40;
+IO_PORT "moneda[2]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+
+IO_LOC "moneda[3]" 41;
+IO_PORT "moneda[3]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+
+
+# LEDS DE PRODUCTOS
+IO_LOC "led_producto_A" 42;
+IO_PORT "led_producto_A" DRIVE=8 IO_TYPE=LVCMOS33;
+
+IO_LOC "led_producto_B" 51;
+IO_PORT "led_producto_B" DRIVE=8 IO_TYPE=LVCMOS33;
+
+IO_LOC "led_producto_C" 53;
+IO_PORT "led_producto_C" DRIVE=8 IO_TYPE=LVCMOS33;
+
+# LEDS DE PRODUCTOS AGOTADOS
+IO_LOC "led_agotado_A" 54;
+IO_PORT "led_agotado_A" DRIVE=8 IO_TYPE=LVCMOS33;
+
+IO_LOC "led_agotado_B" 55;
+IO_PORT "led_agotado_B" DRIVE=8 IO_TYPE=LVCMOS33;
+
+IO_LOC "led_agotado_C" 56;
+IO_PORT "led_agotado_C" DRIVE=8 IO_TYPE=LVCMOS33;
+
+# LED DE RETORNO
+IO_LOC "led_retorno" 57;
+IO_PORT "led_retorno" DRIVE=8 IO_TYPE=LVCMOS33;
+
+# LED DE VUELTO
+IO_LOC "led_vuelto" 68;
+IO_PORT "led_vuelto" DRIVE=8 IO_TYPE=LVCMOS33;
+
+# RESET GLOBAL
+IO_LOC "reset_global" 69;
+IO_PORT "reset_global" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+
+# display 7 segmentos {a, b, c, d, e, f, g}
+IO_LOC "seg[6]" 63;
+IO_PORT "seg[6]" DRIVE=8 IO_TYPE=LVCMOS33;
+
+IO_LOC "seg[5]" 72;
+IO_PORT "seg[5]" DRIVE=8 IO_TYPE=LVCMOS33;
+
+IO_LOC "seg[4]" 74;
+IO_PORT "seg[4]" DRIVE=8 IO_TYPE=LVCMOS33;
+
+IO_LOC "seg[3]" 75;
+IO_PORT "seg[3]" DRIVE=8 IO_TYPE=LVCMOS33;
+
+IO_LOC "seg[2]" 76;
+IO_PORT "seg[2]" DRIVE=8 IO_TYPE=LVCMOS33;
+
+IO_LOC "seg[1]" 77;
+IO_PORT "seg[1]" DRIVE=8 IO_TYPE=LVCMOS33;
+
+IO_LOC "seg[0]" 73;
+IO_PORT "seg[0]" DRIVE=8 IO_TYPE=LVCMOS33;
+
+# 4 digitos decodificador 
+IO_LOC "dig[3]" 32;
+IO_PORT "dig[3]" DRIVE=8 IO_TYPE=LVCMOS33;
+
+IO_LOC "dig[2]" 49;
+IO_PORT "dig[2]" DRIVE=8 IO_TYPE=LVCMOS33;
+
+IO_LOC "dig[1]" 31;
+IO_PORT "dig[1]" DRIVE=8 IO_TYPE=LVCMOS33;
+
+IO_LOC "dig[0]" 48;
+IO_PORT "dig[0]" DRIVE=8 IO_TYPE=LVCMOS33;
