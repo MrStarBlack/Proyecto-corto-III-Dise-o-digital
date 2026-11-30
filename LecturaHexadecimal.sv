@@ -1,5 +1,3 @@
-`timescale 1ns/1ps  //para fines simul
-
 module LecturaHexadecimal  #(parameter N=19) (
     //primero las entradas
     input logic clk,
