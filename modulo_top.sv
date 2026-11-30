@@ -6,7 +6,7 @@ module modulo_top #(
     parameter ACTIVE_LOW_BTN = 1,
     parameter ACTIVE_LOW_SW  = 0,
     parameter SEG_ACTIVE_LOW = 0, // 0: segmentos activos en alto
-    parameter DIG_ACTIVE_LOW = 0  // 0: transistores NPN activos en alto
+    parameter DIG_ACTIVE_LOW = 0 // 0: transistores NPN activos en alto
 )(
     input  logic       clk,
     input  logic       reset_global,
