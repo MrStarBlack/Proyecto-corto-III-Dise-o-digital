@@ -50,7 +50,13 @@ Pruebas para el subsistema de lectura de los switches, se hicieron 6 casos espec
 <img width="862" height="121" alt="WhatsApp Image 2026-11-29 at 9 31 15 AM" src="https://github.com/user-attachments/assets/c61810c9-45ec-4dfc-bb24-5a70966e6099" />
 <img width="1600" height="601" alt="WhatsApp Image 2026-11-29 at 9 30 59 AM" src="https://github.com/user-attachments/assets/bdd6a4c2-54d8-4e2e-bd0b-212ae9e2ef03" />
 
-Pruebas para el Decodificador Display, se hizo pruebas para 
+Pruebas para el Subsistema Aritmetico, donde se realizaron 5 casos específicos. El primero de ellos fue para comprobar el reinicio inicial del sistema y verificar que los registros comenzaran en cero, el segundo caso consistió en seleccionar el producto A e ingresar 200 colones para comprobar la carga del precio, el monto y el cálculo del vuelto, el tercer caso fue seleccionar el producto B e ingresar 300 colones, verificando que el crédito fuera suficiente y que el vuelto se calculara correctamente, el cuarto caso consistió en seleccionar el producto C e ingresar 400 colones para comprobar nuevamente la comparación entre el dinero ingresado y el precio del producto, y finalmente el quinto caso fue seleccionar el producto A e ingresar solamente 100 colones, de esta forma se detecta el funcionamiento de cuando no alcanza el dinero ingresado para realizar la compra.
+
+
+Pruebas para el Decodificador Display, se hizo 5 pruebas distintas básicas de lo que debe mostrar el display una vez se da inicio al circuito, en el caso 1 donde debe mostrar un vuelto de 100 colones, en el caso 2 un vuelto de 200, caso 3 un vuelto de 25, en el caso 4 un vuelto de 150, y finalmente en el caso 5 un vuelto de 400 colones. 
+<img width="557" height="123" alt="Captura de pantalla 2026-12-01 144909" src="https://github.com/user-attachments/assets/0d7f2929-bdd7-476f-a759-a6b26c0fb139" />
+<img width="1626" height="422" alt="Captura de pantalla 2026-12-01 143856" src="https://github.com/user-attachments/assets/5035efea-e92c-4114-8aad-15b24be1d9df" />
+
 
 ## 5. Consumo de Recursos
 
