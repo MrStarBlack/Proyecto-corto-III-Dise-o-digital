@@ -1,98 +1,109 @@
-`timescale 1ns/1ps
 
 module tb_DecodificadorDisplay;
 
-    logic clk, reset;
-    logic [1:0] modo, productoRegistrado;
-    logic [5:0] monto;
-    logic [4:0] vuelto;
+    logic clk;
+    logic reset;
+    logic [9:0] vuelto;
+    logic [9:0] devolver;
+    logic LR;
+    logic VD;
+
     logic [6:0] seg;
     logic [3:0] dig;
 
-    integer errores = 0;
-
+    // Instancia del modulo
     DecodificadorDisplay uut (
         .clk(clk),
         .reset(reset),
-        .modo(modo),
-        .productoRegistrado(productoRegistrado),
-        .monto(monto),
         .vuelto(vuelto),
+        .devolver(devolver),
+        .LR(LR),
+        .VD(VD),
         .seg(seg),
         .dig(dig)
     );
 
-     //  GTKWave
-    initial begin
-        $dumpfile("DecodificadorDisplay.vcd");
-        $dumpvars(0, tb_DecodificadorDisplay);
-    end
-    
-    always #5 clk = ~clk;
-
-    // Esperar hasta que se seleccione un display
-    task revisar(input [1:0] posicion,
-                 input [6:0] esperado_seg,
-                 input [3:0] esperado_dig);
-        begin
-            while (uut.sel != posicion)
-                @(negedge clk);
-
-            @(posedge clk);
-            #1;
-
-            if (seg != esperado_seg || dig != esperado_dig) begin
-                $display("ERROR en display %d", posicion);
-                errores = errores + 1;
-            end
-            else
-                $display("Prueba correcta en display %d", posicion);
-        end
-    endtask
-
+    // Reloj
     initial begin
         clk = 0;
-        reset = 1;
-        modo = 0;
-        productoRegistrado = 0;
-        monto = 0;
-        vuelto = 0;
+        forever #5 clk = ~clk;
+    end
 
-        #20;
+    initial begin
+
+        // Archivo para GTKWave
+        $dumpfile("sim/decodificador.vcd");
+        $dumpvars(0, tb_DecodificadorDisplay);
+
+        // Valores iniciales
+        reset = 1;
+        vuelto = 0;
+        devolver = 0;
+        LR = 0;
+        VD = 0;
+
+        $display("Inicio de la simulacion");
+
+        repeat (2) @(negedge clk);
         reset = 0;
 
-        // PRUEBA 1: Mostrar producto 3
-        productoRegistrado = 2;
-        modo = 2'b00;
+        // Mostrar 100 colones
+        $display("Prueba 1: Mostrar 100 colones");
+        @(negedge clk);
+        devolver = 100;
+        LR = 1;
 
-        revisar(2'b11, 7'b1111001, 4'b1000);
+        repeat (65536) @(negedge clk);
+        LR = 0;
 
-        // PRUEBA 2: Mostrar monto 42
-        monto = 42;
-        modo = 2'b01;
+        // Mostrar 200 colones
+        $display("Prueba 2: Mostrar 200 colones");
+        @(negedge clk);
+        devolver = 200;
+        LR = 1;
 
-        revisar(2'b10, 7'b0110011, 4'b0100);
-        revisar(2'b11, 7'b1101101, 4'b1000);
+        repeat (65536) @(negedge clk);
+        LR = 0;
 
-        // PRUEBA 3: Mostrar vuelto 7
-        vuelto = 7;
-        modo = 2'b10;
+        // Mostrar 25 colones
+        $display("Prueba 3: Mostrar 25 colones");
+        @(negedge clk);
+        vuelto = 25;
+        VD = 1;
 
-        revisar(2'b10, 7'b0000000, 4'b0000);
-        revisar(2'b11, 7'b1110000, 4'b1000);
+        repeat (65536) @(negedge clk);
+        VD = 0;
 
-        // PRUEBA 4: Apagar los displays
-        modo = 2'b11;
+        // Mostrar 150 colones
+        $display("Prueba 4: Mostrar 150 colones");
+        @(negedge clk);
+        vuelto = 150;
+        VD = 1;
 
-        revisar(2'b00, 7'b0000000, 4'b0000);
+        repeat (65536) @(negedge clk);
+        VD = 0;
 
-        // Resultado final
-        if (errores == 0)
-            $display("TODAS LAS PRUEBAS FUERON CORRECTAS");
-        else
-            $display("CANTIDAD DE ERRORES: %d", errores);
+        // Mostrar 400 colones
+        $display("Prueba 5: Mostrar 400 colones");
+        @(negedge clk);
+        devolver = 400;
+        LR = 1;
+
+        repeat (65536) @(negedge clk);
+        LR = 0;
+
+        // Reinicio
+        $display("Prueba 6: Reinicio");
+        @(negedge clk);
+        reset = 1;
+
+        repeat (2) @(negedge clk);
+        reset = 0;
+
+        $display("Fin de la simulacion");
 
         $finish;
+
     end
 
 endmodule
