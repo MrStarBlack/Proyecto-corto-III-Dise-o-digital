@@ -92,7 +92,16 @@ Pruebas para el Decodificador Display, se hizo 5 pruebas distintas básicas de l
 ## 6. Problemas encontrados durante el proyecto
 El mayor problema de este proyecto fue sobre todo la lógica, al no permitirse usar ia generativa tuvimos que usar la cabeza y hacer que nuestras neuronas hicieran sinápsis para hacer los subsistemas. En el caso del subsistema de control fue un dolor de cabeza establecer exactamente que era una variable y que era un estado puesto que en materia de máquinas de estado tenemos muchas deficiencias pero al final consideramos que fue una buena máquina la que se realizó en este proyecto. Aparte de este inconveniente surgieron bastantes dificultades a la hora de implementar la lógica del subsistema de despliegue de los 7 segmentos por lo que se hasta la fecha hoy un día antes de su revisión no se ha podido solucionar, lo que implica un 80% de 50 puntos en funcionalidad. A pesar de estas dificultades todos los demás subsistemas salieron relativamente rápido ya teniendo la lógica de los mismos y las plantillas proporcionadas por el profesor. El cableado físico no fue una dificultad como tal pero si requirió aproximadamente unas 4 horas para poder hacerse de manera correcta. La razón de esta tardanza fue que no se quería utilizar más pines de la FPGA solo para encender los dígitos por lo que se hizo un arreglo de transistores NPN 2N3904, pero al final se tuvieron que conectar porque la placa estaba ya muy desgastada, y después de ese cambio ya se encendieron bien los displays. Hubo una confusión que se fue arrastrando con respecto al subsistema de Lectura Hexadecimal porque no se leyó con detenimiento y se pegó el teclado Hexadecimal proporcionado en el curso y se declaro en las constrains del proyecto, lo que generó problemas porque no se estaba utilizando. Despues de quitar el teclado físicamente y todo rastro de él en el código ya se solucionó ese problema.
 
-## 7. Apéndice
+## 7. Bitácora
+<img width="1012" height="1510" alt="ff8a48ce-a4ec-4f9a-8306-d21e06ec05af" src="https://github.com/user-attachments/assets/5ad06e14-e43b-4a34-8b8b-e5a40c7d5a17" />
+<img width="1086" height="1594" alt="1234c495-6c2b-42a1-9300-9c53bdaa2e76" src="https://github.com/user-attachments/assets/8c4f17c5-5930-46af-8e4b-76135861528d" />
+<img width="1075" height="1600" alt="74c8458f-6c07-41e5-8761-93cf9fb7dcb4" src="https://github.com/user-attachments/assets/4c1be05f-d8c4-4eb8-9f68-9cee11e0ffbd" />
+<img width="1044" height="1569" alt="68dd32ee-a241-484a-b7a5-de943daf6941" src="https://github.com/user-attachments/assets/502e3127-c739-4810-91a7-c84ca6466aab" />
+<img width="1083" height="1600" alt="a96f99c1-c5e5-4d8a-8cdb-bf915f20d211" src="https://github.com/user-attachments/assets/f91ec281-d41f-4868-a254-aaa1bfb23b73" />
+<img width="1096" height="1545" alt="1b43c539-a914-4534-bf2b-07f4d147f3d0" src="https://github.com/user-attachments/assets/a1afb031-2054-4121-8154-4610f72f99d4" />
+
+
+## 8. Apéndice
 (Bitácoras):
 BITACORA JORGE CHAVARRIA MATA
 
