@@ -1,5 +1,3 @@
-`timescale 1ns/1ps
-
 module modulo_top #(
     parameter N_DEBOUNCE     = 19,
     parameter ACTIVE_LOW_RST = 1,
