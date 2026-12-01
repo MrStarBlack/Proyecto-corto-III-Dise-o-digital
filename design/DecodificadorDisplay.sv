@@ -14,7 +14,6 @@ module DecodificadorDisplay #(
 );
     // Refrescador de los displays utilizado en el anterior proyecto
     logic [15:0] rcnt;
-
     always_ff @(posedge clk or posedge reset) begin
         if (reset)
             rcnt <= 16'd0;
