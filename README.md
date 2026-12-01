@@ -50,6 +50,8 @@ Pruebas para el subsistema de lectura de los switches, se hicieron 6 casos espec
 <img width="862" height="121" alt="WhatsApp Image 2026-11-29 at 9 31 15 AM" src="https://github.com/user-attachments/assets/c61810c9-45ec-4dfc-bb24-5a70966e6099" />
 <img width="1600" height="601" alt="WhatsApp Image 2026-11-29 at 9 30 59 AM" src="https://github.com/user-attachments/assets/bdd6a4c2-54d8-4e2e-bd0b-212ae9e2ef03" />
 
+Pruebas para el Decodificador Display, se hizo pruebas para 
+
 ## 5. Consumo de Recursos
 
 ## 6. Consumo de Recursos
