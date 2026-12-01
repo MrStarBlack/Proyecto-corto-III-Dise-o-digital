@@ -51,6 +51,8 @@ Pruebas para el subsistema de lectura de los switches, se hicieron 6 casos espec
 <img width="1600" height="601" alt="WhatsApp Image 2026-11-29 at 9 30 59 AM" src="https://github.com/user-attachments/assets/bdd6a4c2-54d8-4e2e-bd0b-212ae9e2ef03" />
 
 Pruebas para el Subsistema Aritmetico, donde se realizaron 5 casos específicos. El primero de ellos fue para comprobar el reinicio inicial del sistema y verificar que los registros comenzaran en cero, el segundo caso consistió en seleccionar el producto A e ingresar 200 colones para comprobar la carga del precio, el monto y el cálculo del vuelto, el tercer caso fue seleccionar el producto B e ingresar 300 colones, verificando que el crédito fuera suficiente y que el vuelto se calculara correctamente, el cuarto caso consistió en seleccionar el producto C e ingresar 400 colones para comprobar nuevamente la comparación entre el dinero ingresado y el precio del producto, y finalmente el quinto caso fue seleccionar el producto A e ingresar solamente 100 colones, de esta forma se detecta el funcionamiento de cuando no alcanza el dinero ingresado para realizar la compra.
+<img width="647" height="524" alt="Captura de pantalla 2026-12-01 145030" src="https://github.com/user-attachments/assets/4fa2a6ec-f94a-489b-a6eb-1b529880fbf7" />
+<img width="1521" height="430" alt="Captura de pantalla 2026-12-01 145104" src="https://github.com/user-attachments/assets/174494c5-02ec-4ead-ae4d-97a77009f684" />
 
 
 Pruebas para el Decodificador Display, se hizo 5 pruebas distintas básicas de lo que debe mostrar el display una vez se da inicio al circuito, en el caso 1 donde debe mostrar un vuelto de 100 colones, en el caso 2 un vuelto de 200, caso 3 un vuelto de 25, en el caso 4 un vuelto de 150, y finalmente en el caso 5 un vuelto de 400 colones. 
@@ -59,6 +61,33 @@ Pruebas para el Decodificador Display, se hizo 5 pruebas distintas básicas de l
 
 
 ## 5. Consumo de Recursos
+
+=== modulo_top ===
+
+   Number of wires:                616
+   Number of wire bits:           1319
+   Number of public wires:         616
+   Number of public wire bits:    1319
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                824
+     ALU                           111
+     DFFC                           48
+     DFFCE                          68
+     DFFPE                           6
+     GND                             1
+     IBUF                           10
+     LUT1                          250
+     LUT2                           43
+     LUT3                           28
+     LUT4                          105
+     MUX2_LUT5                      87
+     MUX2_LUT6                      35
+     MUX2_LUT7                      11
+     MUX2_LUT8                       1
+     OBUF                           19
+     VCC                             1
 
 ## 6. Consumo de Recursos
 El mayor problema de este proyecto fue sobre todo la lógica, al no permitirse usar ia generativa tuvimos que usar la cabeza y hacer que nuestras neuronas hicieran sinápsis para hacer los subsistemas. En el caso del subsistema de control fue un dolor de cabeza establecer exactamente que era una variable y que era un estado puesto que en materia de máquinas de estado tenemos muchas deficiencias pero al final consideramos que fue una buena máquina la que se realizó en este proyecto. Aparte de este inconveniente surgieron bastantes dificultades a la hora de implementar la lógica del subsistema de despliegue de los 7 segmentos por lo que se hasta la fecha hoy un día antes de su revisión no se ha podido solucionar, lo que implica un 80% de 50 puntos en funcionalidad. A pesar de estas dificultades todos los demás subsistemas salieron relativamente rápido ya teniendo la lógica de los mismos y las plantillas proporcionadas por el profesor. El cableado físico no fue una dificultad como tal pero si requirió aproximadamente unas 4 horas para poder hacerse de manera correcta. La razón de esta tardanza fue que no se quería utilizar más pines de la FPGA solo para encender los dígitos por lo que se hizo un arreglo de transistores NPN 2N3904, pero al final se tuvieron que conectar porque la placa estaba ya muy desgastada, y después de ese cambio ya se encendieron bien los displays. Hubo una confusión que se fue arrastrando con respecto al subsistema de Lectura Hexadecimal porque no se leyó con detenimiento y se pegó el teclado Hexadecimal proporcionado en el curso y se declaro en las constrains del proyecto, lo que generó problemas porque no se estaba utilizando. Despues de quitar el teclado físicamente y todo rastro de él en el código ya se solucionó ese problema.
