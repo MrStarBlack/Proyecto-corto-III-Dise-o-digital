@@ -22,7 +22,7 @@ module SubsistemaControl (
 
 // registro de estado
  always_ff @ (posedge clk, posedge reset)
- if (reset) state <= S0;
+     if (reset) estadoActual <= S0;
  else estadoActual <= siguienteEstado;
 
 // logica de siguiente estado
